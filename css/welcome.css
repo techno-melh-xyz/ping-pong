@@ -475,7 +475,7 @@
   width: 46px;
   height: 46px;
   flex-shrink: 0;
-  background: url("/beaver-icon.svg") center / contain no-repeat;
+  background: url("/ping-pong-logo.png") center / contain no-repeat;
 }
 
 .welcome-page--about .about-container > .subtitle:nth-child(2),

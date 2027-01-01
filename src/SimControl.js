@@ -20,6 +20,7 @@ import { SimDialog } from "./lib/SimDialog.js";
 import { buildLanguagePicker } from "./lib/LanguagePicker.js";
 import { choosePanelPlacement, segmentToRects, cascadePlacement } from "./lib/panelPlacement.js";
 import { WelcomeDialog } from "./lib/WelcomeDialog.js";
+import { sitePath } from "./lib/BasePath.js";
 import { LessonsPanel } from "./lib/LessonsPanel.js";
 import { GameHub } from "./game/GameHub.js";
 import { initCourseXp } from "./game/CourseXp.js";
@@ -406,28 +407,33 @@ export class SimControl {
         // Logo (shares its grid column with the sidebar and its grid row with
         // the toolbar, so it is always exactly as wide as the sidebar and as
         // tall as the toolbar, at any viewport size or zoom level).
-        const logoCell = document.createElement("button");
-        logoCell.type = "button";
-        logoCell.disabled = this.embedded;
-        logoCell.setAttribute("aria-label", t("sim.home"));
+        const logoCell = document.createElement("div");
         logoCell.className = "sim-logo-cell";
-        logoCell.title = t("sim.welcome");
-        logoCell.addEventListener("click", () => { if (!this.embedded) WelcomeDialog.show(this); });
+
+        const logo = document.createElement("img");
+        logo.className = "sim-ping-pong-logo";
+        logo.src = sitePath("/ping-pong-logo.png");
+        logo.alt = "Ping Pong";
+        logo.width = 258;
+        logo.height = 100;
+        logoCell.appendChild(logo);
+
+        const homeButton = document.createElement("button");
+        homeButton.type = "button";
+        homeButton.className = "sim-home-button";
+        homeButton.disabled = this.embedded;
+        homeButton.setAttribute("aria-label", t("sim.home"));
+        homeButton.title = t("sim.welcome");
+        homeButton.addEventListener("click", () => { if (!this.embedded) WelcomeDialog.show(this); });
         const homeIcon = document.createElement("i");
         homeIcon.className = "fa-solid fa-house";
         homeIcon.setAttribute("aria-hidden", "true");
-        logoCell.appendChild(homeIcon);
+        const homeLabel = document.createElement("span");
+        homeLabel.textContent = t("sim.home");
+        homeButton.append(homeIcon, homeLabel);
+        logoCell.appendChild(homeButton);
         root.appendChild(logoCell);
         this._logoCell = logoCell;
-
-        const brandingText = document.createElement("div");
-        brandingText.className = "sim-toolbar-branding-text";
-        logoCell.appendChild(brandingText);
-
-        const branding = document.createElement("div");
-        branding.className = "sim-toolbar-branding";
-        branding.textContent = t("sim.home");
-        brandingText.appendChild(branding);
 
         // Toolbar
         const toolbar = document.createElement("div");

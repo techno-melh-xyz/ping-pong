@@ -94,7 +94,7 @@ export class WelcomeDialog {
         header.className = "welcome-header";
 
         const logo = document.createElement("img");
-        logo.src = sitePath("/beaver-icon.svg");
+        logo.src = sitePath("/ping-pong-logo.png");
         logo.alt = "Ping Pong";
         logo.className = "welcome-logo";
         logo.width = 258;
