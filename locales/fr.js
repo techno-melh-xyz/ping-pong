@@ -1168,7 +1168,7 @@ export default {
   "app.software.open": "Ouvrir",
   "app.software.confirmUninstall": "Vraiment désinstaller « {name} » ?",
   "sim.welcome": "Bienvenue",
-  "sim.home": "Page d'accueil",
+  "sim.home": "Accueil",
   "sim.resetwarning": "Réinitialiser la simulation ?\n\nTous les caches et états dynamiques seront réinitialisés (ARP, SAT, routage, connexions TCP, DNS, etc.).",
   "router.pd6.tab": "DHCPv6-PD",
   "router.pd6.server.tab": "Serveur",

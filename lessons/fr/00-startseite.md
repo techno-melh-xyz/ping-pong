@@ -1,6 +1,6 @@
-# BeaverTracer — Cours
+# Ping-Pong — Cours
 
-Bienvenue dans le **cours interactif** de BeaverTracer. Ici, tu apprends étape par étape comment fonctionnent les réseaux, directement dans ton navigateur, avec de vrais protocoles et un analyseur de paquets intégré basé sur la technologie de Wireshark.
+Bienvenue dans le **cours interactif** de Ping-Pong. Ici, tu apprends étape par étape comment fonctionnent les réseaux, directement dans ton navigateur, avec de vrais protocoles et un analyseur de paquets intégré basé sur la technologie de Wireshark.
 
 Tu n'as besoin d'**aucune connaissance préalable**. Chaque leçon commence par une petite expérience : tu construis quelque chose, tu observes ce qui se passe dans le réseau, et ce n'est qu'ensuite que tu apprends les termes techniques correspondants.
 
