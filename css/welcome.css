@@ -1023,3 +1023,10 @@
 .welcome-dlg--large .about-container {
   max-width: none;
 }
+
+/* Ping-Pong wordmark, with its original aspect ratio. */
+.welcome-title-block { min-width: 0; }
+.welcome-title-block .welcome-logo { display: block; width: min(258px, 100%); height: auto; max-height: 100px; object-fit: contain; object-position: left; }
+.welcome-title-block .welcome-logo:hover { animation: none; }
+.welcome-moodle-link { display: flex; justify-content: center; margin: var(--pad-lg) auto 0; padding: 10px 14px; max-width: 100%; text-align: center; color: var(--text); background: var(--surface); border: 1px solid var(--ui-border); border-radius: var(--radius-md); text-decoration: none; font-weight: 600; }
+.welcome-moodle-link:hover, .welcome-moodle-link:focus-visible { text-decoration: underline; }

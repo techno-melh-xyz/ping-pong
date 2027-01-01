@@ -7,6 +7,7 @@ import { initQuizBlocks } from "./QuizInteractions.js";
 import { CheckApi } from "../lessons/CheckApi.js";
 import { sitePath } from "./BasePath.js";
 import { setParam, clearParams } from "./AppUrl.js";
+import { moodleCourseId, fetchMoodleLessons } from "./MoodleLessons.js";
 
 // Stored as a percentage of the app's width (not px), so the panel keeps
 // its share of the screen across window sizes. Default: half (see sim.css).
@@ -38,6 +39,9 @@ export class LessonsPanel {
     constructor(simControl) {
         this.simControl = simControl;
         this.checkApi = new CheckApi(simControl);
+        this._moodleCourse = moodleCourseId();
+        /** @type {Map<string, {bodyHtml:string}>} */
+        this._moodlePages = new Map();
 
         /** @type {string|null} href of the currently displayed lesson, e.g. "01-einfuehrung.html" */
         this._currentHref = null;
@@ -228,6 +232,7 @@ export class LessonsPanel {
 
     /** @returns {string|null} */
     _readLast() {
+        if (this._moodleCourse) return null;
         try {
             const last = JSON.parse(localStorage.getItem(PROGRESS_STORAGE_KEY) || "{}")?.[getLessonLocale()]?.last;
             return typeof last === "string" ? last : null;
@@ -238,6 +243,7 @@ export class LessonsPanel {
 
     /** @param {string} href */
     _rememberLast(href) {
+        if (this._moodleCourse) return;
         try {
             const all = JSON.parse(localStorage.getItem(PROGRESS_STORAGE_KEY) || "{}") || {};
             all[getLessonLocale()] = { last: href };
@@ -279,6 +285,12 @@ export class LessonsPanel {
      */
     async _loadManifest() {
         if (this._manifest) return this._manifest;
+        if (this._moodleCourse) {
+            const rows = await fetchMoodleLessons(this._moodleCourse);
+            this._moodlePages = new Map(rows.map(row => [row.href, row]));
+            this._manifest = {first: rows[0].href, pages: rows.map(({bodyHtml, ...page}) => page)};
+            return this._manifest;
+        }
         const manifest = await this._fetchLessonJson(`/lessons/${getLessonLocale()}/index.json`);
         this._manifest = manifest;
         return manifest;
@@ -306,6 +318,7 @@ export class LessonsPanel {
 
     /** @param {unknown} err @returns {string} */
     _errorMessage(err) {
+        if (this._moodleCourse) return "Leçon indisponible. Vérifiez votre connexion Moodle et la publication du cours.";
         return err instanceof LessonNotFoundError ? t("lessons.notAvailableInLanguage") : t("lessons.loadError");
     }
 
@@ -556,10 +569,16 @@ export class LessonsPanel {
         mount.dir = isRtlLocale(getLessonLocale()) ? "rtl" : "ltr";
 
         try {
+            // Revalidate the Moodle session and publication state on each page.
+            if (this._moodleCourse) {
+                this._manifest = null;
+                this._moodlePages.clear();
+            }
             if (!this._manifest) await this._loadManifest();
 
             const jsonHref = href.replace(/\.html$/, ".json");
-            const data = await this._fetchLessonJson(`/lessons/${getLessonLocale()}/${jsonHref}`);
+            const data = this._moodleCourse ? this._moodlePages.get(href) : await this._fetchLessonJson(`/lessons/${getLessonLocale()}/${jsonHref}`);
+            if (!data) throw new LessonNotFoundError();
 
             this._currentHref = href;
             if (this._external) {

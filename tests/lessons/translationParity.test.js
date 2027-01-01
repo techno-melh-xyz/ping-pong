@@ -11,7 +11,7 @@ import { skeleton, UNTRANSLATED } from "../../scripts/lesson-skeleton.mjs";
 
 const LESSONS = path.resolve(__dirname, "../../lessons");
 const SOURCE = "de";
-const mdFiles = (lang) => fs.readdirSync(path.join(LESSONS, lang)).filter((f) => f.endsWith(".md")).sort();
+const mdFiles = (lang) => fs.readdirSync(path.join(LESSONS, lang)).filter((f) => f.endsWith(".md") && f !== "SUMMARY.md").sort();
 const read = (lang, file) => fs.readFileSync(path.join(LESSONS, lang, file), "utf8");
 
 const translations = fs.readdirSync(LESSONS, { withFileTypes: true })
@@ -34,7 +34,10 @@ describe("lesson translations", () => {
 
       it("has no pages the German course doesn't have", () => {
         const source = new Set(mdFiles(SOURCE));
-        expect(mdFiles(lang).filter((f) => !source.has(f))).toEqual([]);
+        // The French fork may add its own teaching pages through SUMMARY.md.
+        if (lang !== "fr" || !fs.existsSync(path.join(LESSONS, lang, "SUMMARY.md"))) {
+          expect(mdFiles(lang).filter((f) => !source.has(f))).toEqual([]);
+        }
       });
 
       for (const file of sourcePages) {

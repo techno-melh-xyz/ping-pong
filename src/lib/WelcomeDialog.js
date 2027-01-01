@@ -12,6 +12,7 @@ import { downloadInfo, loadPage, pageRoute } from "./StaticPages.js";
 import { sitePath } from "./BasePath.js";
 import { initDownloadsPage } from "./DownloadIndex.js";
 import { GameHub } from "../game/GameHub.js";
+import { moodleCourseId, moodleEntryUrl } from "./MoodleLessons.js";
 
 /**
  * Info pages shown as sub-views (see StaticPages.js); routes without an
@@ -44,7 +45,7 @@ export class WelcomeDialog {
             dlg.className = "welcome-dlg";
             dlg.setAttribute("role", "dialog");
             dlg.setAttribute("aria-modal", "true");
-            dlg.setAttribute("aria-label", "Beaver Tracer");
+            dlg.setAttribute("aria-label", "Ping Pong");
 
             dlg.appendChild(WelcomeDialog._buildHeader(close));
             const { body, showNews, showChapters, showPage } = WelcomeDialog._buildBody(sim, close);
@@ -94,17 +95,13 @@ export class WelcomeDialog {
 
         const logo = document.createElement("img");
         logo.src = sitePath("/beaver-icon.svg");
-        logo.alt = "";
+        logo.alt = "Ping Pong";
         logo.className = "welcome-logo";
-        logo.width = 52;
-        logo.height = 52;
+        logo.width = 258;
+        logo.height = 100;
 
         const titleBlock = document.createElement("div");
         titleBlock.className = "welcome-title-block";
-
-        const title = document.createElement("h1");
-        title.className = "welcome-title";
-        title.textContent = "Beaver Tracer";
 
         const subtitle = document.createElement("p");
         subtitle.className = "welcome-subtitle";
@@ -142,13 +139,12 @@ export class WelcomeDialog {
         headerRight.appendChild(closeBtn);
         headerRight.appendChild(verBlock);
 
-        titleBlock.appendChild(title);
+        titleBlock.appendChild(logo);
         titleBlock.appendChild(subtitle);
         // Sub-views put their "[←] Title" here instead of logo and title.
         const sub = document.createElement("div");
         sub.className = "welcome-header-sub";
 
-        header.appendChild(logo);
         header.appendChild(titleBlock);
         header.appendChild(sub);
         header.appendChild(headerRight);
@@ -174,7 +170,18 @@ export class WelcomeDialog {
         paths.className = "welcome-paths";
         paths.appendChild(WelcomeDialog._buildSimPath(sim, close));
         paths.appendChild(WelcomeDialog._buildLearnPath(sim, close, (btn) => showChapters(btn)));
-        home.appendChild(paths);
+        const moodleLink = document.createElement("a");
+        moodleLink.className = "welcome-moodle-link";
+        moodleLink.href = moodleEntryUrl();
+        moodleLink.textContent = "Authentification cours de technologie techno.melh.xyz";
+        home.append(paths, moodleLink);
+        if (moodleCourseId()) {
+            const publicLink = document.createElement("a");
+            publicLink.className = "welcome-moodle-link";
+            publicLink.href = sitePath("/");
+            publicLink.textContent = "Retour aux leçons publiques";
+            home.appendChild(publicLink);
+        }
 
         // Sub-views (news, chapters) replace the two columns in place, keep
         // the dialog's size and scroll their content.
@@ -272,7 +279,7 @@ export class WelcomeDialog {
                     (href) => close(() => void panel.open(href), { keepLessons: true })));
                 /** @type {HTMLElement|null} */ (chapters.content.querySelector(".chapter-overview-chapter.is-selected"))?.focus();
             }).catch(() => {
-                chapters.content.textContent = t("welcome.learn.unavailable");
+                chapters.content.textContent = moodleCourseId() ? "Cours Moodle indisponible : vérifiez votre connexion, votre accès au cours et la présence de leçons publiées." : t("welcome.learn.unavailable");
             });
         };
 

@@ -406,10 +406,17 @@ export class SimControl {
         // Logo (shares its grid column with the sidebar and its grid row with
         // the toolbar, so it is always exactly as wide as the sidebar and as
         // tall as the toolbar, at any viewport size or zoom level).
-        const logoCell = document.createElement("div");
+        const logoCell = document.createElement("button");
+        logoCell.type = "button";
+        logoCell.disabled = this.embedded;
+        logoCell.setAttribute("aria-label", t("sim.home"));
         logoCell.className = "sim-logo-cell";
         logoCell.title = t("sim.welcome");
         logoCell.addEventListener("click", () => { if (!this.embedded) WelcomeDialog.show(this); });
+        const homeIcon = document.createElement("i");
+        homeIcon.className = "fa-solid fa-house";
+        homeIcon.setAttribute("aria-hidden", "true");
+        logoCell.appendChild(homeIcon);
         root.appendChild(logoCell);
         this._logoCell = logoCell;
 
@@ -419,7 +426,7 @@ export class SimControl {
 
         const branding = document.createElement("div");
         branding.className = "sim-toolbar-branding";
-        branding.textContent = "Beaver Tracer";
+        branding.textContent = t("sim.home");
         brandingText.appendChild(branding);
 
         // Toolbar
@@ -1504,17 +1511,6 @@ export class SimControl {
             addSeparator("sep-common").classList.add("sim-toolbar-sep--push-right");
             const gCommon = UILib.buttongroup(t("sim.common"), toolbar);
             gCommon.dataset.group = "common";
-
-            // Same as clicking the logo — not everyone guesses that the
-            // beaver leads back to the start (course, examples, …).
-            const homeBtn = UILib.iconbutton({
-                label: t("sim.home"),
-                icon: "fa-house",
-                iconOnly: true,
-                onClick: () => WelcomeDialog.show(this),
-            });
-            homeBtn.dataset.role = "home";
-            gCommon.appendChild(homeBtn);
 
             const langBtn = UILib.iconbutton({
                 label: t("sim.language"),

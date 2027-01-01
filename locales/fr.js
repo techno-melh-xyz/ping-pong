@@ -1091,7 +1091,7 @@ export default {
   "router.routingtable.source.connected": "Connecté",
   "router.routingtable.source.static": "Statique",
   "switch.stp.priority": "Priorité du pont :",
-  "welcome.subtitle": "Simulateur réseau basé sur navigateur pour l'éducation",
+  "welcome.subtitle": "Simulateur réseau tout simplement",
   "welcome.new": "Nouvelle simulation",
   "welcome.new.desc": "Commencer avec un canevas vide",
   "welcome.open": "Ouvrir une simulation",

@@ -2713,3 +2713,10 @@ sim-toolbar-langbtn {
   text-align: center;
   user-select: all;
 }
+
+/* Explicit, accessible home button on the upper-left of the workspace. */
+.sim-logo-cell::before { content: none; }
+.sim-logo-cell > i { color: var(--text); font-size: 1rem; }
+.sim-logo-cell .sim-toolbar-branding-text { display: flex; }
+.sim-logo-cell .sim-toolbar-branding { width: auto; white-space: nowrap; }
+.sim-logo-cell:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }

@@ -8,6 +8,7 @@ import MarkdownIt from "markdown-it";
 import markdownItContainer from "markdown-it-container";
 import { renderSeqDiagram } from "./lessons-seq-diagram.mjs";
 import { isRtlLocale } from "./src/i18n/rtl.js";
+import { summaryOrder } from "./lesson-summary.mjs";
 
 const SRC_DIR = "lessons";
 const OUT_DIR = "public/lessons";
@@ -953,7 +954,7 @@ function buildLessons(root) {
     const langOut = path.join(outDir, lang);
     fs.mkdirSync(langOut, { recursive: true });
 
-    const mdFiles = fs.readdirSync(langDir).filter((f) => f.endsWith(".md")).sort();
+    const mdFiles = fs.readdirSync(langDir).filter((f) => f.endsWith(".md") && f !== "SUMMARY.md").sort();
 
     // Collect flat lesson info
     /** @type {{ num: number[]|null, file: string, href: string, title: string, draft: boolean, sim: {url: string}|{empty: true}|null }[]} */
@@ -971,8 +972,10 @@ function buildLessons(root) {
     });
 
     // Build tree and flat ordered list
-    const tree = buildTree(flatLessons);
-    const ordered = flatOrder(tree);
+    const summaryPath = path.join(langDir, "SUMMARY.md");
+    const arranged = fs.existsSync(summaryPath) ? summaryOrder(fs.readFileSync(summaryPath, "utf8"), flatLessons) : null;
+    const tree = arranged?.tree ?? buildTree(flatLessons);
+    const ordered = arranged?.ordered ?? flatOrder(tree);
 
     // Remove stale HTML/JSON files that no longer have a source .md
     const expectedHtml = new Set(ordered.map((n) => n.href));
