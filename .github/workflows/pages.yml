@@ -16,7 +16,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      SITE_URL: https://techno-melh-xyz.github.io/ping-pong
+      SITE_URL: https://ping-pong.techno-melh.xyz
     steps:
       - name: Checkout (including tags)
         uses: actions/checkout@v6
@@ -34,13 +34,18 @@ jobs:
         run: npm ci
 
       - name: Build web app
-        run: npm run build -- --base=/ping-pong/
+        run: npm run build -- --base=/
 
       - name: Prepare and check static site
         shell: bash
         run: |
           set -euo pipefail
           test -s dist/index.html
+          grep -q 'src="/assets/' dist/index.html
+          if grep -q '/ping-pong/assets/' dist/index.html; then
+            echo 'Unexpected repository prefix on custom domain' >&2
+            exit 1
+          fi
           test -s dist/wiregasm/wiregasm.wasm
           test -s dist/wiregasm/wiregasm.data
           test -s dist/v86/build/v86.wasm
