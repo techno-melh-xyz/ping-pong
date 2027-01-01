@@ -1,6 +1,7 @@
 //@ts-check
 import { getContentLocale } from "../i18n/index.js";
 import { version } from "./version.js";
+import { sitePath, siteRoute } from "./BasePath.js";
 
 /**
  * Static info pages (help, about, downloads, …) for the welcome dialog.
@@ -39,6 +40,7 @@ const cache = new Map();
 export function pageRoute(path) {
   let route = String(path || "").trim().split("?")[0].split("#")[0];
   if (!route.startsWith("/")) route = `/${route}`;
+  route = siteRoute(route);
   if (route.length > 1) route = route.replace(/\/+$/g, "");
   return routeToBaseUrl.has(route) ? route : null;
 }
@@ -169,7 +171,7 @@ function rebaseFragment(html, baseUrl) {
   /** @param {string} v */
   const rebase = (v) => {
     const u = new URL(v, base);
-    return u.pathname + u.search + u.hash;
+    return /^\/\//.test(v) ? v : sitePath(u.pathname) + u.search + u.hash;
   };
 
   const urlAttrs = [

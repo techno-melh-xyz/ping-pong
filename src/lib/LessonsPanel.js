@@ -5,6 +5,7 @@ import { SimDialog } from "./SimDialog.js";
 import { addScrollHints } from "./scrollHints.js";
 import { initQuizBlocks } from "./QuizInteractions.js";
 import { CheckApi } from "../lessons/CheckApi.js";
+import { sitePath } from "./BasePath.js";
 import { setParam, clearParams } from "./AppUrl.js";
 
 // Stored as a percentage of the app's width (not px), so the panel keeps
@@ -292,7 +293,7 @@ export class LessonsPanel {
      * @param {string} url
      */
     async _fetchLessonJson(url) {
-        const res = await fetch(url);
+        const res = await fetch(sitePath(url));
         if (!res.ok || !res.headers.get("content-type")?.includes("json")) {
             throw new LessonNotFoundError();
         }
@@ -481,7 +482,7 @@ export class LessonsPanel {
         const sim = this.simControl;
         try {
             if (target.sim && "url" in target.sim) {
-                const res = await fetch(target.sim.url);
+                const res = await fetch(sitePath(target.sim.url));
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 await sim.restore(await res.json());
             } else {

@@ -9,6 +9,7 @@ import { LessonsPanel } from "./LessonsPanel.js";
 import { buildChapterOverview } from "./ChapterOverview.js";
 import { addScrollHints } from "./scrollHints.js";
 import { downloadInfo, loadPage, pageRoute } from "./StaticPages.js";
+import { sitePath } from "./BasePath.js";
 import { initDownloadsPage } from "./DownloadIndex.js";
 import { GameHub } from "../game/GameHub.js";
 
@@ -92,7 +93,7 @@ export class WelcomeDialog {
         header.className = "welcome-header";
 
         const logo = document.createElement("img");
-        logo.src = "/beaver-icon.svg";
+        logo.src = sitePath("/beaver-icon.svg");
         logo.alt = "";
         logo.className = "welcome-logo";
         logo.width = 52;
@@ -248,7 +249,7 @@ export class WelcomeDialog {
 
         const news = subView("fa-newspaper", t("welcome.news"), "welcome-news-content minimarkdown");
         news.content.textContent = "…";
-        fetch("/news.md")
+        fetch(sitePath("/news.md"))
             .then((r) => (r.ok ? r.text() : ""))
             .then((md) => { news.content.innerHTML = md ? MiniMarkdown.render(md) : "—"; })
             .catch(() => { news.content.textContent = "—"; });
@@ -552,7 +553,7 @@ export class WelcomeDialog {
      */
     static async _fetchSim(url) {
         try {
-            const r = await fetch(url);
+            const r = await fetch(sitePath(url));
             if (!r.ok) throw new Error("not ok");
             return JSON.parse(await r.text());
         } catch {

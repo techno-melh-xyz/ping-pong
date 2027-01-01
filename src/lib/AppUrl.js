@@ -1,4 +1,5 @@
 //@ts-check
+import { siteBase } from "./BasePath.js";
 
 /**
  * Single place for reading/writing the app's query-string state
@@ -92,9 +93,9 @@ export function buildUrl(overrides) {
  * preserving query params/hash, without a new back-history entry.
  */
 export function resetPathToRoot() {
-    if (window.location.pathname === "/") return;
+    if (window.location.pathname === siteBase) return;
     const url = new URL(window.location.href);
-    url.pathname = "/";
+    url.pathname = siteBase;
     _write(url, true);
 }
 

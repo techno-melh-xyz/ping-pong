@@ -1,4 +1,5 @@
 //@ts-check
+import { sitePath } from "../lib/BasePath.js";
 
 import { SimulatedObject } from "./SimulatedObject.js";
 import { EthernetPort } from "../net/EthernetPort.js";
@@ -118,17 +119,17 @@ export class Linux extends SimulatedObject {
             if (!this._serialEl) return;
 
             const emulator = new V86({
-                wasm_path: "/v86/build/v86.wasm",
+                wasm_path: sitePath("/v86/build/v86.wasm"),
                 memory_size: 128 * 1024 * 1024,
                 vga_memory_size: 2 * 1024 * 1024,
-                bios: { url: "/v86/bios/seabios.bin" },
-                vga_bios: { url: "/v86/bios/vgabios.bin" },
+                bios: { url: sitePath("/v86/bios/seabios.bin") },
+                vga_bios: { url: sitePath("/v86/bios/vgabios.bin") },
                 bzimage_initrd_from_filesystem: true,
                 cmdline: "rw root=host9p rootfstype=9p rootflags=trans=virtio,cache=loose "
                     + "modules=virtio_pci tsc=reliable init_on_free=on console=ttyS0,115200 console=tty0",
                 filesystem: {
-                    baseurl: "/v86/images/alpine-rootfs-flat",
-                    basefs: "/v86/images/alpine-fs.json",
+                    baseurl: sitePath("/v86/images/alpine-rootfs-flat"),
+                    basefs: sitePath("/v86/images/alpine-fs.json"),
                 },
                 serial_console: { type: "xtermjs", container: this._serialEl, xterm_lib: Terminal },
                 net_device: { type: "virtio" },

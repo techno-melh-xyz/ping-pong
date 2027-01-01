@@ -16,7 +16,7 @@ const OUT_DIR = "public/lessons";
 // get a notice with a "report an error" mail link at the top of every page.
 const REVIEWED_LANGS = new Set(["de", "en"]);
 const REPORT_EMAIL = "info@beavertracer.eu";
-const SITE_URL = "https://www.beavertracer.eu";
+const SITE_URL = process.env.SITE_URL || "https://www.beavertracer.eu";
 
 // ── Quiz pre-processing ────────────────────────────────────────
 

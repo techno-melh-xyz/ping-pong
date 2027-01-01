@@ -169,7 +169,7 @@ export default defineConfig({
     v86Assets(),
     lessonsPlugin(),
     staticSitemap({
-      siteUrl: "https://www.beavertracer.eu",
+      siteUrl: process.env.SITE_URL || "https://www.beavertracer.eu",
       extraUrls: (() => {
         const lessonsSrc = path.join(__dirname, "lessons");
         const langs = fs.existsSync(lessonsSrc)

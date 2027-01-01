@@ -1,4 +1,5 @@
 // @ts-check
+import { sitePath } from "../lib/BasePath.js";
 import { TabPicker } from "./lib/TabPicker.js";
 import { SplitGrid } from "./lib/SplitGrid.js";
 import { SimControl } from "../SimControl.js";
@@ -771,8 +772,8 @@ export class PCapViewer {
     // Script blockers (e.g. NoScript on an untrusted origin) or browser settings
     // can remove the WebAssembly global entirely; wiregasm would just abort.
     if (typeof WebAssembly === "undefined") throw new Error("pcap.error.nowasm");
-    const locateWasm = this.#opt.locateWasm ?? "/wiregasm/wiregasm.wasm";
-    const locateData = this.#opt.locateData ?? "/wiregasm/wiregasm.data";
+    const locateWasm = this.#opt.locateWasm ?? sitePath("/wiregasm/wiregasm.wasm");
+    const locateData = this.#opt.locateData ?? sitePath("/wiregasm/wiregasm.data");
     const { default: loadWiregasm } = await import("@goodtools/wiregasm/dist/wiregasm");
     return loadWiregasm({
       locateFile: (/** @type {string} */ path, /** @type {string} */ prefix) => {

@@ -6,6 +6,7 @@ import { WelcomeDialog } from "./lib/WelcomeDialog.js";
 import { readBootParams, resetPathToRoot } from "./lib/AppUrl.js";
 import { pageRoute } from "./lib/StaticPages.js";
 import { GameHub } from "./game/GameHub.js";
+import { sitePath, siteRoute } from "./lib/BasePath.js";
 
 // Read every recognized query param in one pass, before anything else
 // (i18n's own URL handling) touches location.search — see AppUrl.js for
@@ -18,7 +19,7 @@ const startPage = pageRoute(window.location.pathname);
 if (startPage) resetPathToRoot();
 
 // /games opens the game hub straight away (link for class), URL back on "/".
-const startGames = /^\/games\/?$/i.test(window.location.pathname);
+const startGames = /^\/games\/?$/i.test(siteRoute(window.location.pathname));
 if (startGames) resetPathToRoot();
 
 /**
@@ -36,7 +37,7 @@ async function resolveStartupSim() {
     if (!isSameOrigin && !isExternal) return null;
 
     try {
-        const res = await fetch(simUrl);
+        const res = await fetch(simUrl.startsWith("/sims/") ? sitePath(simUrl) : simUrl);
         if (!res.ok) return null;
         return await res.json();
     } catch {
