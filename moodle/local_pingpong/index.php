@@ -29,7 +29,7 @@ $context = context_course::instance($courseid);
 $PAGE->set_context($context);
 $PAGE->set_heading(format_string($course->fullname));
 $canedit = has_capability('local/pingpong:manage', $context);
-if (!$canedit && !is_enrolled($context, $USER, '', true)) {
+if (!$canedit && !has_capability('local/pingpong:viewprojects', $context) && !is_enrolled($context, $USER, '', true)) {
     throw new moodle_exception('nopermissions');
 }
 $params = ['courseid' => $courseid];
@@ -41,6 +41,11 @@ echo $OUTPUT->header();
 echo $OUTPUT->heading('Sommaire des leçons Ping-Pong');
 echo html_writer::tag('p', html_writer::link(new moodle_url('https://ping-pong.techno-melh.xyz/',
     ['moodlecourse' => $courseid, 'lang' => 'fr']), 'Ouvrir le cours dans Ping-Pong', ['class' => 'btn btn-primary']));
+if (has_capability('local/pingpong:viewprojects', $context) || has_capability('local/pingpong:saveproject', $context)) {
+    echo html_writer::tag('p', html_writer::link(new moodle_url('/local/pingpong/projects.php',
+        ['courseid' => $courseid]), has_capability('local/pingpong:viewprojects', $context) ?
+        'Travaux Ping-Pong des élèves' : 'Mes enregistrements Ping-Pong', ['class' => 'btn btn-secondary']));
+}
 if ($canedit) {
     echo html_writer::tag('p', html_writer::link(new moodle_url('/local/pingpong/edit.php',
         ['courseid' => $courseid]), 'Ajouter une leçon', ['class' => 'btn btn-secondary']));

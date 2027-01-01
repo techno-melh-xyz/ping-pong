@@ -17,6 +17,7 @@ import { t } from "./i18n/index.js";
 import { PCapController } from "./tracer/PCapControler.js";
 import { UILib } from "./lib/UILib.js";
 import { SimDialog } from "./lib/SimDialog.js";
+import { saveMoodleProject, loadMoodleProject } from "./lib/MoodleProjects.js";
 import { buildLanguagePicker } from "./lib/LanguagePicker.js";
 import { choosePanelPlacement, segmentToRects, cascadePlacement } from "./lib/panelPlacement.js";
 import { WelcomeDialog } from "./lib/WelcomeDialog.js";
@@ -1281,7 +1282,22 @@ export class SimControl {
     /**
      * shows a open dialog and loads a state
      */
-    open() {
+    async open() {
+        if (!this.embedded && !isTauri()) {
+            const source = await SimDialog.choose("Ouvrir une simulation", [
+                {value:"local", label:"Depuis cet ordinateur"},
+                {value:"server", label:"Depuis le serveur de technologie"},
+            ]);
+            if (!source) return;
+            if (source === "server") {
+                const scene = await loadMoodleProject();
+                if (scene) {
+                    try { await this.restore(scene); }
+                    catch (e) { await SimDialog.alert(t("sim.loadfailederror")); }
+                }
+                return;
+            }
+        }
         const input = document.createElement("input");
         input.type = "file";
         input.accept = ".btsim,.json";
@@ -1303,6 +1319,23 @@ export class SimControl {
     }
 
     async download() {
+        if (!this.embedded && !isTauri()) {
+            const destination = await SimDialog.choose("Où enregistrer la simulation ?", [
+                {value:"local", label:"En local (.btsim)"},
+                {value:"server", label:"Sur le serveur de technologie"},
+            ]);
+            if (!destination) return;
+            if (destination === "server") {
+                const scene = this.toJSON();
+                if (await saveMoodleProject(scene)) {
+                    const current = this.toJSON();
+                    if (JSON.stringify(current.objects) === JSON.stringify(scene.objects) && current.tick === scene.tick) {
+                        this._isDirty = false;
+                    }
+                }
+                return;
+            }
+        }
         const name = await SimDialog.prompt(t("sim.save.filename"), "simulation");
         if (name === null) return;
 
@@ -1604,6 +1637,13 @@ export class SimControl {
             adoptBtn.title = t("lessons.sim.adoptTitle");
             adoptBtn.dataset.role = "lessons-adopt";
             gLessons.appendChild(adoptBtn);
+            const lessonSaveBtn = UILib.iconbutton({
+                label: t("sim.save"),
+                icon: "fa-file-arrow-down",
+                onClick: () => this.download(),
+            });
+            lessonSaveBtn.dataset.role = "lessons-save";
+            gLessons.appendChild(lessonSaveBtn);
 
             const lessonsBtn = UILib.iconbutton({
                 label: t("sim.lessons"),
@@ -1901,6 +1941,7 @@ export class SimControl {
             // Save give way to the "adopt as my own simulation" button.
             const showProject = (this.mode === "edit" && !this.lessonsOpen);
             setHidden(toolbar.querySelector(`[data-role="lessons-adopt"]`), !this.lessonsOpen);
+            setHidden(toolbar.querySelector(`[data-role="lessons-save"]`), !this.lessonsOpen);
 
             setHidden(speedsGroup, !showSpeeds);
             setHidden(sepSpeeds, !showSpeeds);
