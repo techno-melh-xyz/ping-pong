@@ -12,7 +12,7 @@ import { downloadInfo, loadPage, pageRoute } from "./StaticPages.js";
 import { sitePath } from "./BasePath.js";
 import { initDownloadsPage } from "./DownloadIndex.js";
 import { GameHub } from "../game/GameHub.js";
-import { moodleCourseId, moodleEntryUrl } from "./MoodleLessons.js";
+import { moodleCourseId, moodleActivityId, moodleEntryUrl } from "./MoodleLessons.js";
 
 /**
  * Info pages shown as sub-views (see StaticPages.js); routes without an
@@ -173,7 +173,7 @@ export class WelcomeDialog {
         const moodleLink = document.createElement("a");
         moodleLink.className = "welcome-moodle-link";
         moodleLink.href = moodleEntryUrl();
-        moodleLink.textContent = "Authentification cours de technologie techno.melh.xyz";
+        moodleLink.textContent = moodleActivityId() ? "Retour à l’activité Moodle" : "Authentification cours de technologie techno.melh.xyz";
         home.append(paths, moodleLink);
         if (moodleCourseId()) {
             const publicLink = document.createElement("a");

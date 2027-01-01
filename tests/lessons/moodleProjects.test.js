@@ -28,3 +28,22 @@ describe("Moodle project storage", () => {
         await expect(projectRequest("list",{courseid:42},false,html)).rejects.toThrow("unavailable");
     });
 });
+
+describe("Activity-scoped storage", () => {
+    it("routes activity saves to the module, not the general course library", async () => {
+        const request = vi.fn(async () => new Response('{"saved":true}', {headers:{"content-type":"application/json"}}));
+        await projectRequest("save", {courseid:42,cmid:123,sesskey:"test",payload:"{}"}, true, request);
+        const [url, options] = request.mock.calls[0];
+        expect(url.pathname).toBe("/mod/pingpong/api.php");
+        expect(options.body.get("cmid")).toBe("123");
+        expect(options.body.get("courseid")).toBe("42");
+    });
+    it("routes lookups by the same module ID, leaving the course-only route unchanged", async () => {
+        const request = vi.fn(async () => new Response('{"projects":[]}', {headers:{"content-type":"application/json"}}));
+        await projectRequest("list", {courseid:42,cmid:123}, false, request);
+        expect(request.mock.calls[0][0].searchParams.get("cmid")).toBe("123");
+        expect(request.mock.calls[0][0].pathname).toBe("/mod/pingpong/api.php");
+        await projectRequest("list", {courseid:42}, false, request);
+        expect(request.mock.calls[1][0].pathname).toBe("/local/pingpong/projects_api.php");
+    });
+});

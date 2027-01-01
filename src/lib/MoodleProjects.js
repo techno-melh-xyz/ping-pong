@@ -1,5 +1,5 @@
 import { SimDialog } from "./SimDialog.js";
-import { moodleCourseId, moodleEntryUrl } from "./MoodleLessons.js";
+import { moodleCourseId, moodleActivityId, moodleEntryUrl } from "./MoodleLessons.js";
 
 const endpoint = "https://enseignement.techno-melh.xyz/local/pingpong/projects_api.php";
 export const MAX_PROJECT_BYTES = 2 * 1024 * 1024;
@@ -11,7 +11,7 @@ export function validProject(scene) {
 }
 
 export async function projectRequest(action, params = {}, write = false, request = fetch) {
-    const url = new URL(endpoint);
+    const url = new URL(params.cmid ? "https://enseignement.techno-melh.xyz/mod/pingpong/api.php" : endpoint);
     url.searchParams.set("action", action);
     const fields = new URLSearchParams(Object.entries(params).map(([k, v]) => [k, String(v)]));
     if (!write) for (const [k, v] of fields) url.searchParams.set(k, v);
@@ -70,7 +70,9 @@ async function courseContext() {
     while (true) {
         let data;
         try {
-            data = await projectRequest("context", moodleCourseId() ? { courseid: moodleCourseId() } : {});
+            const cmid = moodleActivityId();
+            const scope = moodleCourseId() ? { courseid: moodleCourseId() } : {};
+            data = await projectRequest("context", cmid ? {...scope, cmid} : scope);
         } catch (e) {
             if (e.code !== "login") throw e;
             const choice = await SimDialog.choose(
@@ -79,6 +81,11 @@ async function courseContext() {
             if (!choice) return null;
             if (choice === "login") window.open(moodleEntryUrl(), "_blank", "noopener");
             continue;
+        }
+        const cmid = moodleActivityId();
+        if (cmid) {
+            if (String(data.cmid) !== cmid || !Number.isSafeInteger(data.courseid)) throw Object.assign(new Error(), {code:"access"});
+            return {courseid:String(data.courseid), cmid, activity:data.activity, sesskey:data.sesskey};
         }
         if (!Array.isArray(data.courses) || !data.courses.length) {
             await SimDialog.alert("Aucun cours Moodle autorisé pour vos enregistrements.");
@@ -111,15 +118,17 @@ export async function saveMoodleProject(scene) {
         if (!validProject(scene)) throw Object.assign(new Error(), {code:"invalid"});
         const payload = JSON.stringify(scene);
         if (new TextEncoder().encode(payload).length > MAX_PROJECT_BYTES) throw Object.assign(new Error(), {code:"size"});
-        const name = await SimDialog.prompt("Nom du travail à enregistrer sur le serveur de technologie", "simulation");
+        const name = await SimDialog.prompt(context.activity ?
+            "Nom du travail à enregistrer dans l’activité « " + context.activity + " »" :
+            "Nom du travail à enregistrer sur le serveur de technologie", "simulation");
         if (name === null) return false;
         const title = projectTitle(name);
         if ([...title].length > 120) { await SimDialog.alert("Le nom doit contenir au maximum 120 caractères."); return false; }
-        const list = await projectRequest("list", {courseid:context.courseid});
+        const list = await projectRequest("list", {courseid:context.courseid, ...(context.cmid ? {cmid:context.cmid} : {})});
         const match = list.projects.find(p => p.title === title);
         if (match && !await SimDialog.confirm("Remplacer le travail « " + title + " » déjà enregistré ?")) return false;
-        await projectRequest("save", {...context, projectid:match?.id || 0, title, payload}, true);
-        await SimDialog.alert("Travail enregistré sur le serveur de technologie.");
+        await projectRequest("save", {courseid:context.courseid, ...(context.cmid ? {cmid:context.cmid} : {}), sesskey:context.sesskey, projectid:match?.id || 0, title, payload}, true);
+        await SimDialog.alert(context.activity ? "Travail enregistré dans l’activité « " + context.activity + " »." : "Travail enregistré sur le serveur de technologie.");
         return true;
     } catch (error) {
         await showError(error);
@@ -131,13 +140,13 @@ export async function loadMoodleProject() {
     try {
         const context = await courseContext();
         if (!context) return null;
-        const {projects} = await projectRequest("list", {courseid:context.courseid});
+        const {projects} = await projectRequest("list", {courseid:context.courseid, ...(context.cmid ? {cmid:context.cmid} : {})});
         if (!projects.length) { await SimDialog.alert("Aucun travail enregistré dans ce cours."); return null; }
         const id = await select("Ouvrir un travail enregistré sur le serveur", projects.map(p => ({
             value:p.id, label:p.title + " — " + new Date(p.modified * 1000).toLocaleString("fr-FR")
         })));
         if (!id) return null;
-        const data = await projectRequest("load", {courseid:context.courseid, projectid:id});
+        const data = await projectRequest("load", {courseid:context.courseid, ...(context.cmid ? {cmid:context.cmid} : {}), projectid:id});
         if (!validProject(data.scene)) throw Object.assign(new Error(), {code:"invalid"});
         return data.scene;
     } catch (error) {

@@ -20,7 +20,7 @@ const PROGRESS_STORAGE_KEY = "bt.lessonsProgress";
  *  show "not available in your language" instead of a generic load error. */
 class LessonNotFoundError extends Error {}
 
-/** @typedef {{url: string}|{empty: true}} LessonSim a page's ":::sim" declaration */
+/** @typedef {{url: string}|{empty: true}|{scene: any}} LessonSim a page's ":::sim" declaration */
 /** @typedef {{href: string, title: string, num: number[]|null, draft?: boolean, sim?: LessonSim|null}} LessonPage */
 /** @typedef {{first: string, pages: LessonPage[]}} LessonManifest */
 
@@ -494,7 +494,9 @@ export class LessonsPanel {
     async _loadLessonSim(target) {
         const sim = this.simControl;
         try {
-            if (target.sim && "url" in target.sim) {
+            if (target.sim && "scene" in target.sim) {
+                await sim.restore(structuredClone(target.sim.scene));
+            } else if (target.sim && "url" in target.sim) {
                 const res = await fetch(sitePath(target.sim.url));
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 await sim.restore(await res.json());

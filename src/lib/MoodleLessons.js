@@ -12,7 +12,18 @@ export function moodleCourseId() {
     return id && /^[1-9]\d{0,9}$/.test(id) ? id : null;
 }
 
+export function moodleActivityId(search = location.search) {
+    const id = new URLSearchParams(search).get("moodlecm");
+    return id && /^[1-9]\d{0,9}$/.test(id) ? id : null;
+}
+
 export function moodleEntryUrl() {
+    const cmid = moodleActivityId();
+    if (cmid) {
+        const url = new URL("https://enseignement.techno-melh.xyz/mod/pingpong/view.php");
+        url.searchParams.set("id", cmid);
+        return url.href;
+    }
     const url = new URL("index.php", MOODLE);
     const id = moodleCourseId();
     if (id) url.searchParams.set("courseid", id);
@@ -20,8 +31,13 @@ export function moodleEntryUrl() {
 }
 
 export async function fetchMoodleLessons(courseid) {
-    const url = new URL("api.php", MOODLE);
+    const cmid = moodleActivityId();
+    const url = cmid ? new URL("https://enseignement.techno-melh.xyz/mod/pingpong/api.php") : new URL("api.php", MOODLE);
     url.searchParams.set("courseid", courseid);
+    if (cmid) {
+        url.searchParams.set("cmid", cmid);
+        url.searchParams.set("action", "lesson");
+    }
     const response = await fetch(url, { credentials: "include", cache: "no-store", redirect: "error", headers: { Accept: "application/json" } });
     if (!response.ok || !response.headers.get("content-type")?.includes("application/json")) throw new Error("Accès Moodle indisponible.");
     const result = await response.json();
@@ -31,7 +47,9 @@ export async function fetchMoodleLessons(courseid) {
         let rendered;
         try { rendered = renderMoodleMarkdown(row.markdown); }
         catch (error) { rendered = { bodyHtml: '<p class="lesson-load-error">' + escape(error instanceof Error ? error.message : 'Leçon invalide.') + '</p>', sim: {empty:true} }; }
-        return { href: "moodle-" + row.id + ".html", title: row.title, num: [i+1], draft: false, sim: rendered.sim, bodyHtml: rendered.bodyHtml };
+        // Uploaded scenes come only from the authenticated activity API, never from Markdown.
+        const scene = cmid && row.scene && Number.isInteger(row.scene.version) && Array.isArray(row.scene.objects) ? {scene:row.scene} : null;
+        return { href: "moodle-" + row.id + ".html", title: row.title, num: [i+1], draft: false, sim: scene || rendered.sim, bodyHtml: rendered.bodyHtml };
     });
 }
 

@@ -1644,6 +1644,16 @@ export class SimControl {
             });
             lessonSaveBtn.dataset.role = "lessons-save";
             gLessons.appendChild(lessonSaveBtn);
+            const lessonLoadBtn = UILib.iconbutton({
+                label: t("sim.load"),
+                icon: "fa-file-arrow-up",
+                onClick: async () => {
+                    if (this._isDirty && !await SimDialog.confirm(t("sim.discardandloadwarning"))) return;
+                    await this.open();
+                },
+            });
+            lessonLoadBtn.dataset.role = "lessons-load";
+            gLessons.appendChild(lessonLoadBtn);
 
             const lessonsBtn = UILib.iconbutton({
                 label: t("sim.lessons"),
@@ -1942,6 +1952,7 @@ export class SimControl {
             const showProject = (this.mode === "edit" && !this.lessonsOpen);
             setHidden(toolbar.querySelector(`[data-role="lessons-adopt"]`), !this.lessonsOpen);
             setHidden(toolbar.querySelector(`[data-role="lessons-save"]`), !this.lessonsOpen);
+            setHidden(toolbar.querySelector(`[data-role="lessons-load"]`), !this.lessonsOpen);
 
             setHidden(speedsGroup, !showSpeeds);
             setHidden(sepSpeeds, !showSpeeds);

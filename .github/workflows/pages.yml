@@ -37,7 +37,7 @@ jobs:
         run: npm test -- tests/lessons/summary.test.js tests/lessons/moodleMarkdown.test.js tests/lessons/moodleProjects.test.js
 
       - name: Check Moodle PHP syntax
-        run: find moodle/local_pingpong -name "*.php" -print0 | xargs -0 -n1 php -l
+        run: find moodle -name "*.php" -print0 | xargs -0 -n1 php -l
 
       - name: Build web app
         run: npm run build -- --base=/
