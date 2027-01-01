@@ -1,5 +1,16 @@
 # Beaver Tracer
 
+## Ping-Pong — déploiement GitHub Pages
+
+This educational fork preserves Beaver Tracer's original source and GPL license.
+
+- Source projet : [Beaver Tracer](https://github.com/fahrplan2/beavertracer).
+- Site Ping-Pong (après déploiement réussi) : https://techno-melh-xyz.github.io/ping-pong/
+- Le workflow `.github/workflows/pages.yml` compile et publie automatiquement les changements de `main`. Il peut aussi être lancé manuellement dans l'onglet Actions.
+- GitHub Pages doit être configuré avec **Source: GitHub Actions** dans les paramètres du dépôt.
+- L'hébergement statique prend en charge les simulations locales ; la connexion réseau entre navigateurs (Remote Bridge) nécessite le service de signalisation séparé décrit dans `server/signal`.
+
+
 BEAVER TRACER is a browser-based, interactive simulator and analyzer for IP-based computer networks.
 It is designed for educational use and focuses on making network communication transparent by modeling all interactions down to the Ethernet frame level.
 
